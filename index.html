@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radiology AI Implementation Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            color: #93c5fd;
+            font-size: 1.1rem;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #93c5fd;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(16, 185, 129, 0.2));
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            text-align: center;
+        }
+        
+        .metric-label {
+            color: #93c5fd;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .chart-container {
+            margin: 20px 0;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-label {
+            color: #93c5fd;
+        }
+        
+        .result-value {
+            color: white;
+            font-weight: 600;
+        }
+        
+        .insights {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(59, 130, 246, 0.2));
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            margin-top: 30px;
+        }
+        
+        .insights h3 {
+            margin-bottom: 20px;
+            color: #c4b5fd;
+        }
+        
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .insight-item h4 {
+            color: #a78bfa;
+            margin-bottom: 10px;
+        }
+        
+        .insight-item p {
+            color: #e5e7eb;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Radiology AI Implementation Calculator</h1>
+            <p>Calculate ROI and impact of AI-powered radiology solutions</p>
+        </div>
+        
+        <div class="main-grid">
+            <!-- Input Panel -->
+            <div class="card">
+                <h2>Current Practice Metrics</h2>
+                
+                <div class="input-group">
+                    <label for="radiologists">Number of Radiologists</label>
+                    <input type="number" id="radiologists" value="8" min="1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="casesPerDay">Cases Per Day</label>
+                    <input type="number" id="casesPerDay" value="120" min="1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="errorRate">Current Error Rate (%)</label>
+                    <input type="number" id="errorRate" value="4.2" step="0.1" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label for="readTime">Avg Read Time (minutes)</label>
+                    <input type="number" id="readTime" value="12" min="1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="hourlyRate">Radiologist Hourly Rate ($)</label>
+                    <input type="number" id="hourlyRate" value="85" min="1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="implementationCost">Implementation Cost ($)</label>
+                    <input type="number" id="implementationCost" value="50000" min="1">
+                </div>
+            </div>
+            
+            <!-- Results Panel -->
+            <div>
+                <!-- Key Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Error Reduction</div>
+                        <div class="metric-value" id="errorReduction">45%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Time Saved/Day</div>
+                        <div class="metric-value" id="timeSaved">9.0h</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Annual Savings</div>
+                        <div class="metric-value" id="annualSavings">$459,000</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Additional Cancers/Day</div>
+                        <div class="metric-value" id="additionalCancers">0</div>
+                    </div>
+                </div>
+                
+                <!-- Performance Chart -->
+                <div class="card">
+                    <h3>Performance Improvement</h3>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Financial Results -->
+                <div class="card">
+                    <h3>Financial Impact</h3>
+                    <div class="results-grid">
+                        <div>
+                            <div class="result-item">
+                                <span class="result-label">Payback Period:</span>
+                                <span class="result-value" id="paybackPeriod">1.3 months</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">3-Year ROI:</span>
+                                <span class="result-value" id="threeYearROI">2754%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="result-item">
+                                <span class="result-label">New Error Rate:</span>
+                                <span class="result-value" id="newErrorRate">2.3%</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">New Avg Read Time:</span>
+                                <span class="result-value" id="newReadTime">9.0 min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI Insights -->
+        <div class="insights">
+            <h3>AI Implementation Insights</h3>
+            <div class="insights-grid">
+                <div class="insight-item">
+                    <h4>Quality Impact</h4>
+                    <p>AI reduces diagnostic errors by <span id="insightErrorReduction">45</span>%, potentially catching <span id="insightCancers">0</span> additional cancers per day through enhanced pattern recognition and computer-aided detection.</p>
+                </div>
+                <div class="insight-item">
+                    <h4>Efficiency Gains</h4>
+                    <p>Radiologists save <span id="insightTimeSaved">9.0</span> hours daily through AI-assisted reading, reducing burnout and increasing throughput capacity for your practice.</p>
+                </div>
+                <div class="insight-item">
+                    <h4>Financial Returns</h4>
+                    <p>Implementation pays for itself in <span id="insightPayback">1.3</span> months, generating $<span id="insightSavings">459,000</span> annually in productivity gains and error reduction.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let performanceChart;
+        
+        function calculateROI() {
+            // Get input values
+            const radiologists = parseInt(document.getElementById('radiologists').value) || 8;
+            const casesPerDay = parseInt(document.getElementById('casesPerDay').value) || 120;
+            const currentErrorRate = parseFloat(document.getElementById('errorRate').value) || 4.2;
+            const avgReadTime = parseInt(document.getElementById('readTime').value) || 12;
+            const hourlyRate = parseInt(document.getElementById('hourlyRate').value) || 85;
+            const implementationCost = parseInt(document.getElementById('implementationCost').value) || 50000;
+            
+            // AI improvements (based on typical radiology AI performance)
+            const errorReduction = 0.45; // 45% error reduction
+            const timeReduction = 0.25; // 25% time savings
+            const additionalCancers = Math.round(casesPerDay * 0.003); // 0.3% additional cancer detection
+            
+            // Calculate improvements
+            const newErrorRate = currentErrorRate * (1 - errorReduction);
+            const newReadTime = avgReadTime * (1 - timeReduction);
+            const timeSavingsPerDay = (avgReadTime - newReadTime) * casesPerDay;
+            const costSavingsPerDay = (timeSavingsPerDay / 60) * hourlyRate * radiologists;
+            const annualSavings = Math.round(costSavingsPerDay * 250); // 250 working days
+            
+            // ROI calculations
+            const paybackMonths = implementationCost / (costSavingsPerDay * 21.7); // avg days per month
+            const threeYearROI = ((annualSavings * 3 - implementationCost) / implementationCost) * 100;
+            
+            // Update display
+            document.getElementById('errorReduction').textContent = Math.round(errorReduction * 100) + '%';
+            document.getElementById('timeSaved').textContent = (timeSavingsPerDay / 60).toFixed(1) + 'h';
+            document.getElementById('annualSavings').textContent = '$' + annualSavings.toLocaleString();
+            document.getElementById('additionalCancers').textContent = additionalCancers;
+            document.getElementById('paybackPeriod').textContent = paybackMonths.toFixed(1) + ' months';
+            document.getElementById('threeYearROI').textContent = Math.round(threeYearROI) + '%';
+            document.getElementById('newErrorRate').textContent = newErrorRate.toFixed(1) + '%';
+            document.getElementById('newReadTime').textContent = newReadTime.toFixed(1) + ' min';
+            
+            // Update insights
+            document.getElementById('insightErrorReduction').textContent = Math.round(errorReduction * 100);
+            document.getElementById('insightCancers').textContent = additionalCancers;
+            document.getElementById('insightTimeSaved').textContent = (timeSavingsPerDay / 60).toFixed(1);
+            document.getElementById('insightPayback').textContent = paybackMonths.toFixed(1);
+            document.getElementById('insightSavings').textContent = annualSavings.toLocaleString();
+            
+            // Update chart
+            updateChart(currentErrorRate, newErrorRate, avgReadTime, newReadTime);
+        }
+        
+        function updateChart(currentError, newError, currentTime, newTime) {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            if (performanceChart) {
+                performanceChart.destroy();
+            }
+            
+            performanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Error Rate (%)', 'Read Time (min)'],
+                    datasets: [{
+                        label: 'Before AI',
+                        data: [currentError, currentTime],
+                        backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'After AI',
+                        data: [newError, newTime],
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e5e7eb'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#e5e7eb'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#e5e7eb'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Add event listeners to all inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculateROI);
+            });
+            
+            // Initial calculation
+            calculateROI();
+        });
+    </script>
+</body>
+</html>
